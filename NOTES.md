@@ -47,6 +47,27 @@ those sites present. Add them back if you want both.
 screenshot used a person's age there, which is not derivable from anything
 available.
 
+## Daily refresh (GitHub Actions)
+
+The live numbers (Uptime, Repos, Commits, Stars, Followers) are refreshed every day
+by `.github/workflows/refresh-card.yml` (06:47 IST, or by hand from the Actions tab).
+It runs `refresh.py`, which reads the GitHub API, writes the numbers into
+`profile.json`, redraws `profile.svg` with `gen.py` (the exact flags below — the
+redraw is byte-identical to the published card for the same numbers), updates
+README's alt text, and commits only if something changed. An API failure exits
+before any file is touched, so a bad run can never publish zeros.
+
+- Repos = public repos; Stars = stars on your own non-fork repos; Followers as shown.
+- Commits = every commit on the contribution calendar since joining
+  (`totalCommitContributions + restrictedContributionsCount` per year), so
+  private-repo work counts even with the workflow's own token. For the exact
+  owner view, add a personal token as repo secret `PROFILE_TOKEN`.
+- Local run: `GITHUB_TOKEN=$(gh auth token) python3 refresh.py`.
+
+History: until 2026-10-08 this was an n8n job on the FieldOps VPS. When the VPS
+subscription lapsed the card froze (it showed 18 repos / 2,899 commits for seven
+weeks). Moved to Actions on 2026-11-28 so it needs no server.
+
 ## Regenerating
 
     python3 gen.py --image portrait.png --config profile.json --out profile.svg \
